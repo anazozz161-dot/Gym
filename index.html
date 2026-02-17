@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIT GYM - الوحوش</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff3e3e; 
+            --primary-glow: rgba(255, 62, 62, 0.4);
+            --accent: #00f2ff;
+            --accent-glow: rgba(0, 242, 255, 0.4);
+            --gold: #ffd700;
+            --dark-bg: #050505;
+            --panel-bg: rgba(30, 30, 30, 0.9);
+            --card-bg: #1a1a1a;
+            --text-main: #ffffff;
+            --text-dim: #b0b0b0;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            font-family: 'Cairo', sans-serif; 
+            margin: 0; padding: 0; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body { 
+            background-color: var(--dark-bg); 
+            background-image: radial-gradient(circle at top right, #1a0505, transparent),
+                              radial-gradient(circle at bottom left, #051a1a, transparent);
+            color: var(--text-main); 
+            display: flex; 
+            justify-content: center; 
+            min-height: 100vh; 
+            padding: 15px;
+            line-height: 1.6;
+        }
+
+        .container { width: 100%; max-width: 450px; position: relative; padding-bottom: 50px; }
+
+        h1 { 
+            font-size: 3.5rem; 
+            font-weight: 900; 
+            text-align: center; 
+            background: linear-gradient(to bottom, #fff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 10px var(--primary-glow));
+            margin-bottom: 0;
+        }
+        .subtitle { 
+            color: var(--accent); 
+            text-align: center; 
+            font-size: 0.8rem; 
+            letter-spacing: 4px; 
+            margin-bottom: 30px; 
+            font-weight: 700;
+        }
+
+        .screen { display: none; animation: fadeIn 0.5s ease; }
+        .active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .glass-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+        }
+
+        input, textarea { 
+            width: 100%; padding: 15px; margin: 8px 0; border: 2px solid #222; 
+            border-radius: 15px; background: rgba(0,0,0,0.4); color: white; 
+            font-size: 14px; transition: 0.3s; text-align: center;
+            font-weight: bold;
+        }
+        textarea { text-align: right; min-height: 100px; resize: none; }
+        input:focus, textarea:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 15px var(--primary-glow); }
+        
+        button { 
+            width: 100%; padding: 18px; margin-top: 15px; border: none; 
+            border-radius: 15px; background: var(--primary); color: white; 
+            font-weight: 900; font-size: 18px; cursor: pointer; 
+            transition: 0.3s; box-shadow: 0 8px 0 #b32626;
+            position: relative;
+        }
+        button:active { transform: translateY(4px); box-shadow: 0 4px 0 #b32626; }
+        button:disabled { background: #555; box-shadow: none; cursor: not-allowed; }
+        
+        .secondary-btn { background: #333; box-shadow: 0 8px 0 #1a1a1a; margin-top: 15px; }
+
+        /* التنبيه */
+        #customAlert {
+            display: none;
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+            width: 85%;
+            max-width: 320px;
+            background: #1a1a1a;
+            border: 2px solid var(--primary);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(255,0,0,0.4);
+        }
+        .overlay {
+            display: none;
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); z-index: 999; backdrop-filter: blur(5px);
+        }
+
+        /* === Tabs Design (التبويبات) === */
+        .tabs-container {
+            display: flex;
+            background: #222;
+            border-radius: 15px;
+            padding: 5px;
+            margin-bottom: 20px;
+            border: 1px solid #444;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            color: #888;
+            font-size: 1rem;
+            border-radius: 10px;
+            box-shadow: none;
+            margin: 0;
+        }
+        .tab-btn:hover { background: rgba(255,255,255,0.05); }
+        .tab-btn.active-tab {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 10px var(--primary-glow);
+        }
+
+        /* الكروت والخطط */
+        .plans-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+        .plan-card { 
+            background: var(--card-bg); padding: 20px 10px; border-radius: 20px; 
+            cursor: pointer; border: 1px solid #333; transition: 0.3s; 
+            text-align: center; position: relative; overflow: hidden;
+        }
+        .plan-card:hover { border-color: var(--accent); transform: scale(1.03); }
+        
+        /* كارد الخطة الخاصة */
+        .special-plan {
+            border: 1px solid var(--gold);
+            background: linear-gradient(135deg, #1a1a1a, #2a2200);
+            grid-column: span 2;
+        }
+        .special-plan h3 { color: var(--gold) !important; }
+
+        .plan-card h3 { font-size: 1.1rem; color: var(--accent); margin-bottom: 5px; }
+        .plan-card p { font-size: 0.7rem; color: var(--text-dim); }
+
+        /* تفاصيل التمارين والأيام */
+        .day-header {
+            background: linear-gradient(90deg, var(--primary), #b32626);
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            margin: 25px 0 10px 0;
+            font-weight: 900;
+            text-align: center;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        
+        .exercise-row { 
+            background: rgba(255,255,255,0.03); padding: 12px; margin-bottom: 8px; 
+            border-radius: 12px; border-right: 3px solid var(--accent);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .ex-info { display: flex; flex-direction: column; }
+        .ex-name { font-weight: 700; font-size: 0.95rem; color: #fff; }
+        .ex-target { font-size: 0.65rem; color: #888; }
+        .ex-sets { background: #222; color: var(--accent); padding: 3px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: 900; white-space: nowrap; border: 1px solid #333; }
+
+        /* === تفاصيل الوجبات (جديد) === */
+        .meal-row {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--gold);
+        }
+        .meal-title {
+            color: var(--gold);
+            font-weight: 900;
+            font-size: 1rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .meal-content {
+            color: #ddd;
+            font-size: 0.9rem;
+            line-height: 1.8;
+        }
+        .meal-badge {
+            display: inline-block;
+            background: #333;
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-size: 0.7rem;
+            margin-left: 5px;
+            color: var(--accent);
+        }
+
+        .admin-section { border-top: 1px solid #444; margin-top: 20px; padding-top: 15px; }
+        .admin-label { font-size: 0.8rem; color: var(--accent); margin-bottom: 5px; display: block; text-align: right; font-weight: bold; }
+
+        /* === تنسيق الفوتر الجديد (Credits) === */
+        .footer-credits { 
+            margin-top: 40px; 
+            text-align: center; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px; 
+            flex-wrap: wrap;
+        }
+
+        .credit-box {
+            background: rgba(255, 255, 255, 0.05); 
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 50px; 
+            backdrop-filter: blur(5px);
+            transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .credit-box:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(255, 62, 62, 0.2);
+        }
+
+        .credit-title {
+            color: #888;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .credit-name { 
+            color: #fff; 
+            font-weight: 900; 
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            text-transform: uppercase; 
+        }
+
+        .credit-name.dev { color: var(--accent); text-shadow: 0 0 10px var(--accent-glow); }
+        .credit-name.coach { color: var(--primary); text-shadow: 0 0 10px var(--primary-glow); }
+
+    </style>
+</head>
+<body>
+
+    <div class="overlay" id="overlay"></div>
+    <div id="customAlert">
+        <div style="font-size: 2rem; margin-bottom: 10px;">⚠️</div>
+        <p id="alertMsg" style="font-weight: bold; margin-bottom: 20px;"></p>
+        <button onclick="closeAlert()" style="padding: 10px; margin: 0; font-size: 14px;">فهمت يا كابتن</button>
+    </div>
+
+    <div class="container">
+        
+        <div id="userLoginScreen" class="screen active">
+            <div style="margin-top: 50px;">
+                <h1>FIT GYM</h1>
+                <p class="subtitle">محطة الوحوش</p>
+            </div>
+            <div class="glass-panel">
+                <input type="text" id="userCodeInput" placeholder="أدخل كود العضوية">
+                <button id="loginBtn" onclick="userLogin()">دخول الوحش ⚡</button>
+                <p style="margin-top: 25px; font-size: 12px; color: #666; cursor: pointer; text-align: center;" onclick="showScreen('adminLoginScreen')">دخول الكباتن فقط</p>
+            </div>
+            
+            <div class="footer-credits">
+                <div class="credit-box">
+                    <span class="credit-title">إشراف كابتن</span>
+                    <span class="credit-name coach">ABBAS</span>
+                </div>
+                <div class="credit-box">
+                    <span class="credit-title">تطوير</span>
+                    <span class="credit-name dev">MOATAZ ALLAM</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="adminLoginScreen" class="screen">
+            <h2 style="text-align: center; margin: 40px 0 20px;">توثيق الإدارة</h2>
+            <div class="glass-panel">
+                <input type="password" id="adminPassInput" placeholder="كلمة المرور">
+                <button onclick="adminLogin()">تأكيد الدخول</button>
+                <button onclick="showScreen('userLoginScreen')" class="secondary-btn">رجوع</button>
+            </div>
+        </div>
+
+        <div id="adminDashboard" class="screen">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin: 20px 0;">
+                <h2>لوحة التحكم</h2>
+                <button onclick="logout()" style="width: auto; padding: 5px 15px; font-size: 12px; margin: 0;">خروج</button>
+            </div>
+            <div class="glass-panel">
+                <h3 style="font-size: 0.9rem; color: var(--primary); margin-bottom: 10px;">تسجيل وحش جديد</h3>
+                <input type="text" id="newCodeName" placeholder="كود أو اسم اللاعب">
+                <div style="display: flex; gap: 10px;">
+                    <div style="flex: 1;"><label class="admin-label">البداية</label><input type="date" id="newStartDate"></div>
+                    <div style="flex: 1;"><label class="admin-label">النهاية</label><input type="date" id="newEndDate"></div>
+                </div>
+                <div class="admin-section">
+                    <label class="admin-label">بيانات الدفع (تليجرام)</label>
+                    <input type="number" id="subPrice" placeholder="المبلغ المدفوع (جنيه)">
+                </div>
+                <div class="admin-section">
+                    <label class="admin-label">نظام تدريبي خاص (يظهر للاعب فقط)</label>
+                    <textarea id="customPlanText" placeholder="اكتب النظام هنا يدوياً..."></textarea>
+                </div>
+                <button id="addBtn" onclick="createSubscription()">تفعيل العضوية وحفظ البيانات</button>
+            </div>
+        </div>
+
+        <div id="planSelectionScreen" class="screen">
+            <div id="welcomeHeader" style="margin-top: 20px; text-align: center;"></div>
+            <div style="background: linear-gradient(90deg, #1a1a1a, #222); border-radius: 15px; padding: 15px; text-align: center; border: 1px solid var(--accent); margin-bottom: 20px;">
+                <span style="font-size: 0.8rem; color: #888;">موعد التجديد:</span><br>
+                <span id="expiryDateDisplay" style="color: var(--accent); font-weight: 900;">--/--</span>
+            </div>
+            
+            <div class="tabs-container">
+                <button class="tab-btn active-tab" onclick="switchTab('workout')">التمارين 💪</button>
+                <button class="tab-btn" onclick="switchTab('nutrition')">الأنظمة الغذائية 🥗</button>
+            </div>
+
+            <p class="subtitle" style="margin-bottom: 10px;" id="sectionSubtitle">اختر نظامك التدريبي</p>
+            <div class="plans-grid" id="plansGrid"></div>
+            <button onclick="logout()" class="secondary-btn">تسجيل الخروج</button>
+        </div>
+
+        <div id="planDetailScreen" class="screen">
+            <div style="display: flex; align-items: center; gap: 15px; margin-top: 10px;">
+                <button onclick="showScreen('planSelectionScreen')" class="secondary-btn" style="width: auto; padding: 10px 20px; font-size: 14px; margin:0;">← رجوع</button>
+                <h2 id="planTitle" style="color: var(--primary); font-size: 1.3rem;"></h2>
+            </div>
+            <div id="exercisesContainer" style="margin-top: 15px; padding-bottom: 40px;"></div>
+        </div>
+
+    </div>
+
+    <script>
+        const API_URL = "https://script.google.com/macros/s/AKfycbxrfljkCuFqzoNWZ0e7NU9uYerbnIvJxTrO4pbcFHeSE2pGm69FdAE-FYrJI2yIeMcERg/exec";
+        const ADMIN_PASS = "123mm"; 
+
+        // ====== متغير لتحديد التبويب الحالي ======
+        let currentTab = 'workout'; // 'workout' or 'nutrition'
+
+        // ====== قاعدة بيانات التمارين (تم التحديث: PPL + Upper/Lower + Fat Loss Increased) ======
+        const workoutData = {
+            bro_split: {
+                title: "Bro Split",
+                desc: "كل يوم عضلة (نظام الصحاب)",
+                emoji: "🦾",
+                days: [
+                    {
+                        title: "اليوم الأول: بنش (Chest)",
+                        exercises: [
+                            { name: "بنش بار عالي", target: "صدر علوي", sets: "3x10" },
+                            { name: "تجميع دمبل مسطح", target: "صدر كامل", sets: "3x10" },
+                            { name: "تفتيح كابل عالي", target: "عزل صدر سفلي", sets: "3x10" },
+                            { name: "جهاز Chest Press", target: "ضخ دم", sets: "3x10" },
+                            { name: "تفتيح فراشة (Pec Deck)", target: "عزل كامل", sets: "3x10" },
+                            { name: "ضغط (Push Ups)", target: "تحمل", sets: "3x10" }
+                        ]
+                    },
+                    {
+                        title: "اليوم التاني: ظهر (Back)",
+                        exercises: [
+                            { name: "سحب عالي واسع", target: "مجنص", sets: "3x10" },
+                            { name: "سحب أرضي ضيق", target: "نص الظهر", sets: "3x10" },
+                            { name: "منشار دمبل (تجديف)", target: "تركيز", sets: "3x10" },
+                            { name: "سحب عالي معكوس", target: "مجنص داخلي", sets: "3x10" },
+                            { name: "جهاز T-Bar", target: "كثافة عضلية", sets: "3x10" },
+                            { name: "قطنية (Deadlift)", target: "قوة", sets: "3x10" }
+                        ]
+                    },
+                    {
+                        title: "اليوم التالت: كتف (Shoulders)",
+                        exercises: [
+                            { name: "تجميع بار أمامي", target: "كتف أساسي", sets: "3x10" },
+                            { name: "تجميع دمبل جالس", target: "كتف أمامي", sets: "3x10" },
+                            { name: "رفرفة جانبي دمبل", target: "جانبيات", sets: "3x10" },
+                            { name: "سحب بار للذقن", target: "ترابيس وجانبي", sets: "3x10" },
+                            { name: "فراشة عكسي (خلفي)", target: "كتف خلفي", sets: "3x10" },
+                            { name: "ترابيس بالبار", target: "ترابيس", sets: "3x10" }
+                        ]
+                    },
+                    {
+                        title: "اليوم الرابع: دريعات (Arms)",
+                        exercises: [
+                            { name: "مرجحة بار واقف", target: "باي", sets: "3x10" },
+                            { name: "تبادل دمبل (Hammer)", target: "باي خارجي", sets: "3x10" },
+                            { name: "مرجحة ارتكاز", target: "باي تركيز", sets: "3x10" },
+                            { name: "مسطرة كابل", target: "تراي", sets: "3x10" },
+                            { name: "حبل (Rope)", target: "تراي خارجي", sets: "3x10" },
+                            { name: "دمبل خلف الرأس", target: "تراي طويل", sets: "3x10" }
+                        ]
+                    },
+                    {
+                        title: "اليوم الخامس: رجلين (Legs)",
+                        exercises: [
+                            { name: "سكوات بار", target: "رجل كاملة", sets: "3x10" },
+                            { name: "جهاز دفع (Leg Press)", target: "قوة", sets: "3x10" },
+                            { name: "رفرفة أمامي جهاز", target: "أمامية", sets: "3x10" },
+                            { name: "رفرفة خلفي جهاز", target: "خلفية", sets: "3x10" },
+                            { name: "طعن (Lunges)", target: "تشكيل", sets: "3x10" },
+                            { name: "سمانة واقف", target: "سمانة", sets: "3x10" }
+                        ]
+                    }
+                ]
+            },
+            ppl: {
+                title: "PPL System",
+                desc: "دفع - سحب - رجل (مستوى الوحوش)",
+                emoji: "⚡",
+                days: [
+                    {
+                        title: "Push (صدر + كتف + تراي)",
+                        exercises: [
+                            { name: "بنش بار مستوي", target: "صدر قوة", sets: "3x10" },
+                            { name: "تجميع عالي دمبل", target: "صدر علوي", sets: "3x10" },
+                            { name: "تفتيح كابل (Crossover)", target: "نحت الصدر", sets: "3x10" },
+                            { name: "تجميع كتف دمبل", target: "كتف أمامي", sets: "3x10" },
+                            { name: "رفرفة جانبي واقف", target: "كتف جانبي", sets: "3x10" },
+                            { name: "رفرفة أمامي طارة", target: "عزل أمامي", sets: "3x10" },
+                            { name: "مسطرة كابل", target: "تراي", sets: "3x10" },
+                            { name: "فرنساوي دمبل (Overhead)", target: "رأس طويلة", sets: "3x10" },
+                            { name: "غطس (Dips)", target: "تراي وصدر", sets: "3x10" }
+                        ]
+                    },
+                    {
+                        title: "Pull (ظهر + باي + خلفي)",
+                        exercises: [
+                            { name: "سحب عالي واسع", target: "عرض الظهر", sets: "3x10" },
+                            { name: "سحب أرضي ضيق", target: "كثافة الظهر", sets: "3x10" },
+                            { name: "تجديف بار (Barbell Row)", target: "قوة", sets: "3x10" },
+                            { name: "منشار دمبل (One Arm)", target: "تركيز", sets: "3x10" },
+                            { name: "سحب وش (Face Pulls)", target: "كتف خلفي", sets: "3x10" },
+                            { name: "ترابيس دمبل (Shrugs)", target: "ترابيس", sets: "3x10" },
+                            { name: "مرجحة بار", target: "باي", sets: "3x10" },
+                            { name: "تبادل هامر", target: "باي وتراي", sets: "3x10" },
+                            { name: "رست بار (Forearm)", target: "سواعد", sets: "3x10" }
+                        ]
+                    },
+                    {
+                        title: "Legs (رجلين كاملة)",
+                        exercises: [
+                            { name: "سكوات حر (Squat)", target: "رجل كاملة", sets: "3x10" },
+                            { name: "جهاز دفع (Leg Press)", target: "قوة", sets: "3x10" },
+                            { name: "ديدليفت روماني", target: "خلفيات وقطنية", sets: "3x10" },
+                            { name: "رفرفة أمامي جهاز", target: "عزل أمامي", sets: "3x10" },
+                            { name: "رفرفة خلفي (Leg Curl)", target: "عزل خلفي", sets: "3x10" },
+                            { name: "طعن (Lunges)", target: "أرداف", sets: "3x10" },
+                            { name: "جهاز ضامة (Adductor)", target: "فخذ داخلي", sets: "3x10" },
+                            { name: "سمانة واقف", target: "سمانة", sets: "3x10" },
+                            { name: "سمانة جالس", target: "عضلة Soleus", sets: "3x10" }
+                        ]
+                    }
+                ]
+            },
+            arnold: {
+                title: "Arnold Split",
+                desc: "نظام أرنولد (الأساطير)",
+                emoji: "👑",
+                days: [
+                    {
+                        title: "صدر وضهر (سوبر)",
+                        exercises: [
+                            { name: "بنش بار مستوي", target: "صدر", sets: "3x10" },
+                            { name: "عقلة واسع", target: "ظهر", sets: "3x10" },
+                            { name: "تجميع عالي دمبل", target: "صدر علوي", sets: "3x10" },
+                            { name: "سحب أرضي T-Bar", target: "ظهر", sets: "3x10" },
+                            { name: "تفتيح دمبل", target: "صدر", sets: "3x10" },
+                            { name: "منشار دمبل", target: "ظهر", sets: "3x10" }
+                        ]
+                    },
+                    {
+                        title: "كتاف ودريعات",
+                        exercises: [
+                            { name: "تجميع أرنولد", target: "كتف", sets: "3x10" },
+                            { name: "رفرفة جانبي", target: "كتف", sets: "3x10" },
+                            { name: "رفرفة أمامي طارة", target: "كتف أمامي", sets: "3x10" },
+                            { name: "تبادل باي دمبل", target: "باي", sets: "3x10" },
+                            { name: "تراي دمبل خلف الراس", target: "تراي", sets: "3x10" },
+                            { name: "حبل كابل", target: "تراي عزل", sets: "3x10" }
+                        ]
+                    },
+                    {
+                        title: "يوم الرجلين",
+                        exercises: [
+                            { name: "سكوات بار", target: "شامل", sets: "3x10" },
+                            { name: "جهاز رفرفة أمامي", target: "أماميات", sets: "3x10" },
+                            { name: "جهاز رفرفة خلفي", target: "خلفيات", sets: "3x10" },
+                            { name: "جهاز ضامة", target: "داخلي", sets: "3x10" },
+                            { name: "سمانة جهاز", target: "سمانة", sets: "3x10" },
+                            { name: "ديدليفت", target: "قطنية ورجل", sets: "3x10" }
+                        ]
+                    }
+                ]
+            },
+            upper_lower: {
+                title: "Upper/Lower",
+                desc: "علوي / سفلي (شامل)",
+                emoji: "⚖️",
+                days: [
+                    {
+                        title: "Upper (نص جسمك اللي فوق)",
+                        exercises: [
+                            { name: "بنش بار مستوي", target: "صدر", sets: "3x10" },
+                            { name: "تجديف بار (Row)", target: "ظهر", sets: "3x10" },
+                            { name: "تجميع كتف دمبل", target: "كتف", sets: "3x10" },
+                            { name: "سحب عالي واسع", target: "مجنص", sets: "3x10" },
+                            { name: "تفتيح فراشة", target: "صدر", sets: "3x10" },
+                            { name: "رفرفة جانبي", target: "كتف جانبي", sets: "3x10" },
+                            { name: "سحب وش (Face Pulls)", target: "كتف خلفي", sets: "3x10" },
+                            { name: "باي بار", target: "باي", sets: "3x10" },
+                            { name: "تراي حبل", target: "تراي", sets: "3x10" }
+                        ]
+                    },
+                    {
+                        title: "Lower (نص جسمك اللي تحت)",
+                        exercises: [
+                            { name: "سكوات (Squat)", target: "أرجل", sets: "3x10" },
+                            { name: "ديد ليفت", target: "خلفيات وظهر", sets: "3x10" },
+                            { name: "جهاز دفع رجل", target: "أرجل", sets: "3x10" },
+                            { name: "طعن (Lunges)", target: "أرداف", sets: "3x10" },
+                            { name: "رفرفة أمامي", target: "عزل", sets: "3x10" },
+                            { name: "رفرفة خلفي", target: "خلفيات", sets: "3x10" },
+                            { name: "سمانة واقف", target: "سمانة", sets: "3x10" },
+                            { name: "بلانك (Plank)", target: "عضلات البطن", sets: "3x10" }
+                        ]
+                    }
+                ]
+            },
+            full_body: {
+                title: "Full Body",
+                desc: "جسم كامل (يوم ويوم)",
+                emoji: "🌐",
+                days: [
+                    {
+                        title: "تمرين (أ)",
+                        exercises: [
+                            { name: "سكوات حر", target: "رجل", sets: "3x10" },
+                            { name: "بنش بار مستوي", target: "صدر", sets: "3x10" },
+                            { name: "سحب عالي", target: "ظهر", sets: "3x10" },
+                            { name: "تجميع كتف", target: "أكتاف", sets: "3x10" },
+                            { name: "تراي كابل", target: "تراي", sets: "3x10" },
+                            { name: "بطن", target: "عضلات", sets: "3x10" }
+                        ]
+                    },
+                    {
+                        title: "تمرين (ب)",
+                        exercises: [
+                            { name: "ديد ليفت", target: "جسم كامل", sets: "3x10" },
+                            { name: "تجميع كتف واقف", target: "أكتاف", sets: "3x10" },
+                            { name: "عقلة أو سحب", target: "ظهر", sets: "3x10" },
+                            { name: "تجميع عالي دمبل", target: "صدر", sets: "3x10" },
+                            { name: "باي بار", target: "باي", sets: "3x10" },
+                            { name: "سمانة", target: "رجل", sets: "3x10" }
+                        ]
+                    }
+                ]
+            },
+            fat_loss: {
+                title: "Fat Loss (Extreme)",
+                desc: "حرق دهون وتنشيف عالي",
+                emoji: "🔥",
+                days: [
+                    {
+                        title: "HIIT Cardio (حرق عالي)",
+                        exercises: [
+                            { name: "Jumping Jacks", target: "تسخين كامل", sets: "45 ثانية" },
+                            { name: "نط حبل", target: "لياقة", sets: "3x50" },
+                            { name: "بيربيز (Burpees)", target: "حرق دهون", sets: "3x12" },
+                            { name: "High Knees", target: "رفع نبض", sets: "45 ثانية" },
+                            { name: "سكوات نط (Jump Squat)", target: "حرق", sets: "3x15" },
+                            { name: "تسلق الجبل (Climbers)", target: "بطن", sets: "3x20" },
+                            { name: "ضغط سريع (Push ups)", target: "صدر", sets: "3x15" }
+                        ]
+                    },
+                    {
+                        title: "بطن وخواصر (Core)",
+                        exercises: [
+                            { name: "مشاية (مشي سريع)", target: "كارديو", sets: "20 دقيقة" },
+                            { name: "طحن (Crunches)", target: "بطن علوي", sets: "3x20" },
+                            { name: "رفرفة رجلين (Leg Raise)", target: "بطن سفلي", sets: "3x15" },
+                            { name: "عجلة هوائية (Bicycle)", target: "أجناب", sets: "3x20" },
+                            { name: "Russian Twist", target: "خواصر", sets: "3x20" },
+                            { name: "لمس الكعب (Heel Touch)", target: "خواصر", sets: "3x20" },
+                            { name: "بلانك (Plank)", target: "ثبات", sets: "دقيقة" },
+                            { name: "V-Ups", target: "بطن كامل", sets: "3x12" }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        // ====== قاعدة بيانات التغذية (جديد) ======
+        const nutritionData = {
+            bulking: {
+                title: "نظام تضخيم سهل",
+                desc: "زيادة وزن وعضلات",
+                emoji: "🦍",
+                meals: [
+                    { 
+                        title: "وجبة شوفان (إفطار أو قبل التمرين)", 
+                        content: "- شوفان<br>- لبن<br>- موز<br>- زبيب<br>- 3 تمرات<br>- معلقة عسل نحل" 
+                    },
+                    { 
+                        title: "الغداء (الوحش)", 
+                        content: "هتاكل أي مصدر كارب وبروتين يا بطل:<br>- رز وفراخ<br>- أو لحمة<br>- أو سمك" 
+                    },
+                    { 
+                        title: "سناكس (في نص اليوم)", 
+                        content: "- سوداني<br>- أو فواكه" 
+                    },
+                    { 
+                        title: "العشاء", 
+                        content: "مصدر بروتين + مصدر كارب (زي الغدا بالضبط)" 
+                    },
+                    { 
+                        title: "قبل النوم", 
+                        content: "ممكن تاكل أي وجبة خفيفة.<br>وتبقى جامد لو أكلت <b>جبنة قريش + كوباية لبن</b>" 
+                    }
+                ]
+            },
+            cutting: {
+                title: "نظام التخسيس",
+                desc: "حرق دهون ونحت",
+                emoji: "✂️",
+                meals: [
+                    { 
+                        title: "على الريق", 
+                        content: "هتصحى تشرب مياة عليها ليمون<br>أو لو بتشرب بقدونس وكرفس تبقى وحش!" 
+                    },
+                    { 
+                        title: "الفطار (وجبة شوفان)", 
+                        content: "- شوفان<br>- 3 تمرات<br>- موز (لو بتحبه)<br>- معلقة عسل نحل (عشان مش هنحب السكر)" 
+                    },
+                    { 
+                        title: "الغداء", 
+                        content: "حاول بأي طريقة تبعد عن العيش والرز (قلل الكارب يا بطل).<br><br>كل أي مصدر بروتين (سمك، لحوم بيضا، لحوم حمرا).<br>وبلاش الزيت يوحش." 
+                    },
+                    { 
+                        title: "العشاء", 
+                        content: "هيكون خفيف: هناكل أي بروتين موجود وسلطة." 
+                    },
+                    { 
+                        title: "لو جوعت بالليل؟", 
+                        content: "ممكن تاكل علبة زبادي وفواكه." 
+                    }
+                ]
+            }
+        };
+
+        // ====== الوظائف الأساسية ======
+
+        function showAlert(text) {
+            document.getElementById('alertMsg').innerText = text;
+            document.getElementById('overlay').style.display = 'block';
+            document.getElementById('customAlert').style.display = 'block';
+        }
+
+        function closeAlert() {
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('customAlert').style.display = 'none';
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        // ====== إدارة التبويبات ======
+        function switchTab(tabName) {
+            currentTab = tabName;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active-tab'));
+            
+            if(tabName === 'workout') {
+                document.querySelector('.tab-btn:nth-child(1)').classList.add('active-tab');
+                document.getElementById('sectionSubtitle').innerText = "اختر نظامك التدريبي";
+            } else {
+                document.querySelector('.tab-btn:nth-child(2)').classList.add('active-tab');
+                document.getElementById('sectionSubtitle').innerText = "اختر نظامك الغذائي";
+            }
+            
+            // إعادة رسم المحتوى بناءً على التبويب
+            const user = JSON.parse(localStorage.getItem('currentGymUser'));
+            renderPlans(user);
+        }
+
+        // ====== تسجيل الدخول وعرض البيانات ======
+
+        function userLogin() {
+            const code = document.getElementById('userCodeInput').value.trim();
+            if (!code) { showAlert("دخل كود العضوية الأول يا وحش!"); return; }
+            
+            const btn = document.getElementById('loginBtn');
+            btn.innerText = "جاري التحقق...";
+            btn.disabled = true;
+
+            fetch(API_URL)
+            .then(res => res.json())
+            .then(data => {
+                const user = data.find(s => String(s.code).toLowerCase() === code.toLowerCase());
+                if (!user) { 
+                    showAlert("الكود ده مش مسجل عندنا يا بطل!"); 
+                    btn.innerText = "دخول الوحش ⚡"; btn.disabled = false; return; 
+                }
+                const now = new Date();
+                const endDate = new Date(user.end); 
+                if (now > endDate) { 
+                    showAlert("اشتراكك خلص يا بطل.. محتاج تجدد!"); 
+                    btn.innerText = "دخول الوحش ⚡"; btn.disabled = false; return; 
+                }
+                localStorage.setItem('currentGymUser', JSON.stringify(user));
+                loadUserDashboard(user);
+                btn.innerText = "دخول الوحش ⚡"; btn.disabled = false;
+            })
+            .catch(e => {
+                showAlert("مشكلة في الاتصال.. اتأكد من النت!");
+                btn.innerText = "دخول الوحش ⚡"; btn.disabled = false;
+            });
+        }
+
+        function loadUserDashboard(user) {
+            showScreen('planSelectionScreen');
+            document.getElementById('welcomeHeader').innerHTML = `<h1>${user.code}</h1><p class="subtitle">أهلاً بك يا بطل</p>`;
+            const d = new Date(user.end);
+            document.getElementById('expiryDateDisplay').innerText = d.toLocaleDateString('ar-EG');
+            
+            // افتراضياً نفتح على التمارين
+            switchTab('workout');
+        }
+
+        function renderPlans(user) {
+            const grid = document.getElementById('plansGrid');
+            grid.innerHTML = '';
+
+            if (currentTab === 'workout') {
+                // عرض التمارين
+                if (user.customPlan && String(user.customPlan).length > 2) {
+                    grid.innerHTML += `
+                        <div class="plan-card special-plan" onclick="openCustomPlan()">
+                            <div style="font-size: 1.5rem; margin-bottom: 5px;">⭐</div>
+                            <h3>نظامك الخاص</h3>
+                            <p>تم تصميمه لك خصيصاً</p>
+                        </div>`;
+                }
+                Object.keys(workoutData).forEach(key => {
+                    const p = workoutData[key];
+                    grid.innerHTML += `
+                        <div class="plan-card" onclick="openPlan('${key}')">
+                            <div style="font-size: 1.5rem; margin-bottom: 5px;">${p.emoji}</div>
+                            <h3>${p.title}</h3>
+                            <p>${p.desc}</p>
+                        </div>`;
+                });
+            } else {
+                // عرض التغذية
+                Object.keys(nutritionData).forEach(key => {
+                    const p = nutritionData[key];
+                    grid.innerHTML += `
+                        <div class="plan-card" onclick="openNutrition('${key}')">
+                            <div style="font-size: 1.5rem; margin-bottom: 5px;">${p.emoji}</div>
+                            <h3>${p.title}</h3>
+                            <p>${p.desc}</p>
+                        </div>`;
+                });
+            }
+        }
+
+        function openCustomPlan() {
+            const user = JSON.parse(localStorage.getItem('currentGymUser'));
+            document.getElementById('planTitle').innerText = "النظام الخاص ⚡";
+            const container = document.getElementById('exercisesContainer');
+            let planText = user.customPlan || "لا يوجد تفاصيل";
+            container.innerHTML = `<div style="background:rgba(255,255,255,0.05); padding:20px; border-radius:15px; white-space: pre-wrap; line-height: 1.8; font-size: 1.1rem; text-align: right;">${planText}</div>`;
+            showScreen('planDetailScreen');
+        }
+
+        function openPlan(key) {
+            const plan = workoutData[key];
+            document.getElementById('planTitle').innerText = plan.title;
+            const container = document.getElementById('exercisesContainer');
+            container.innerHTML = '';
+            
+            plan.days.forEach(day => {
+                let dayHtml = `<div class="day-header">${day.title}</div>`;
+                day.exercises.forEach(ex => {
+                    dayHtml += `
+                        <div class="exercise-row">
+                            <div class="ex-info">
+                                <span class="ex-name">${ex.name}</span>
+                                <span class="ex-target">${ex.target}</span>
+                            </div>
+                            <div class="ex-sets">${ex.sets}</div>
+                        </div>`;
+                });
+                container.innerHTML += dayHtml;
+            });
+            showScreen('planDetailScreen');
+        }
+
+        // دالة جديدة لفتح تفاصيل التغذية
+        function openNutrition(key) {
+            const plan = nutritionData[key];
+            document.getElementById('planTitle').innerText = plan.title;
+            const container = document.getElementById('exercisesContainer');
+            container.innerHTML = '';
+
+            plan.meals.forEach(meal => {
+                container.innerHTML += `
+                    <div class="meal-row">
+                        <span class="meal-title">${meal.title}</span>
+                        <div class="meal-content">${meal.content}</div>
+                    </div>`;
+            });
+            showScreen('planDetailScreen');
+        }
+
+        // ====== لوحة تحكم الأدمن ======
+
+        function adminLogin() {
+            if (document.getElementById('adminPassInput').value === ADMIN_PASS) {
+                showScreen('adminDashboard');
+            } else { 
+                showAlert("كلمة السر غلط يا كابتن!"); 
+            }
+        }
+
+        function createSubscription() {
+            const code = document.getElementById('newCodeName').value;
+            const start = document.getElementById('newStartDate').value;
+            const end = document.getElementById('newEndDate').value;
+            const price = document.getElementById('subPrice').value;
+            const customPlan = document.getElementById('customPlanText').value;
+
+            if(!code || !start || !end) {
+                showAlert("دخل البيانات الأساسية!");
+                return;
+            }
+
+            const btn = document.getElementById('addBtn');
+            btn.innerText = "جاري الحفظ...";
+            btn.disabled = true;
+
+            const formData = new FormData();
+            formData.append('code', code);
+            formData.append('start', start);
+            formData.append('end', end);
+            formData.append('price', price);
+            formData.append('customPlan', customPlan);
+
+            fetch(API_URL, { method: 'POST', body: formData })
+            .then(response => {
+                showAlert("تم إضافة المشترك بنجاح ✅");
+                document.getElementById('newCodeName').value = "";
+                document.getElementById('subPrice').value = "";
+                document.getElementById('customPlanText').value = "";
+                btn.innerText = "تفعيل العضوية وحفظ البيانات";
+                btn.disabled = false;
+            })
+            .catch(error => {
+                showAlert("تم الإرسال (تأكد من الشيت) ✅");
+                btn.innerText = "تفعيل العضوية وحفظ البيانات";
+                btn.disabled = false;
+            });
+        }
+
+        function logout() { 
+            localStorage.removeItem('currentGymUser'); 
+            showScreen('userLoginScreen'); 
+        }
+
+        window.onload = () => { 
+            const savedUser = JSON.parse(localStorage.getItem('currentGymUser')); 
+            if (savedUser) loadUserDashboard(savedUser); 
+        };
+    </script>
+</body>
+</html>
